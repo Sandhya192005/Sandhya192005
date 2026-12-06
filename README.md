@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/banner.svg" alt="Sandhya R — Software Developer · DevOps Engineer · AI Engineer" width="100%" />
+  <img src="./assets/banner.svg?v=2" alt="Sandhya R — Software Developer · DevOps Engineer · AI Engineer" width="100%" />
 </p>
 
 <h1 align="center">Hi, I'm Sandhya R. 👋</h1>
