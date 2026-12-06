@@ -5,7 +5,7 @@
 <h1 align="center">Hi, I'm Sandhya R. 👋</h1>
 
 <p align="center">
-  <b>Backend &amp; AI Developer | Python · FastAPI · Django · LLM Applications</b>
+  <b>Software Developer · DevOps Engineer · AI Engineer | Python · FastAPI · Docker · AWS · LLM Applications</b>
 </p>
 
 <p align="center">
