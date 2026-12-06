@@ -79,6 +79,14 @@ problems**: AI assistants with tool calling, vision-based analysis, and retrieva
   </tr>
 </table>
 
+**See it in code:**
+Elasticsearch · PostGIS · Redis · Celery · WebSockets · Next.js → [MediConnect](https://github.com/Sandhya192005/MediConnect) ·
+AWS S3 / RDS · Alembic · Docker → [Food-Agent](https://github.com/Sandhya192005/Food-Agent) ·
+LangChain · pgvector · embeddings → [RAG-LangChain](https://github.com/Sandhya192005/RAG-LangChain) ·
+Three.js → [home-layout](https://github.com/Sandhya192005/home-layout) ·
+llama.cpp · local LLM (Qwen2.5) → [HuggingFace](https://github.com/Sandhya192005/HuggingFace) ·
+n8n → [Cargo-Email-Automation](https://github.com/Sandhya192005/Cargo-Email-Automation)
+
 ---
 
 ## 🚀 Featured Projects
