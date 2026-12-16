@@ -10,7 +10,7 @@ def esc(s):
 out = []
 a = out.append
 
-a(f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Sandhya R. Software Developer, DevOps Engineer, AI Engineer. Pipeline: code, AI neural network, cloud deployment.">
+a(f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Sandhya R. Software Developer, DevOps Engineer, AI Engineer. Pipeline: code, AI neural network, AWS VPC deployment with public and private subnets, EC2, internet gateway, NAT gateway and RDS.">
 <defs>
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#070d1a"/><stop offset="0.6" stop-color="#0b1730"/><stop offset="1" stop-color="#0f1f3d"/>
@@ -81,7 +81,7 @@ CY, CH, CW = 186, 182, 334
 xs = [56, 433, 810]
 cards = [("01", "CODE", "#60a5fa", "software engineering"),
          ("02", "AI", "#22d3ee", "neural network"),
-         ("03", "DEPLOY", "#34d399", "cloud · kubernetes")]
+         ("03", "DEPLOY", "#34d399", "")]
 for (num, name, col, sub), x in zip(cards, xs):
     a(f'''<g>
   <rect x="{x}" y="{CY}" width="{CW}" height="{CH}" rx="14" fill="#0b162d" stroke="#1e2d4d"/>
@@ -147,52 +147,96 @@ labels = ["input", "conv · cnn", "lstm · rnn", "llm"]
 for l, t in enumerate(labels):
     a(f'<text class="mono" x="{lx[l]}" y="{CY+48}" fill="#475569" font-size="10.5" text-anchor="middle">{t}</text>')
 
-# --- card 3: deploy ---
+# --- card 3: deploy — AWS VPC architecture ---
 x = xs[2]
-# cloud icon
-cxp, cyp = x + 70, CY + 66
+VX, VY, VW, VH = x + 74, CY + 40, 246, 134         # VPC box
+SY, SH, SW = VY + 20, 108, 104                     # subnets
+PX, QX = VX + 14, VX + 130                         # public / private subnet x
+PC, QC = PX + SW / 2, QX + SW / 2                  # column centres
+R1, R2 = SY + 33, SY + 67                          # row centres (box rows)
+GX = x + 24                                        # internet globe centre x
+
+# captions cycling in the card header (replace static subtitle)
+caps = [("internet → IGW → EC2 → RDS", "#facc15", 0.0, 2.8),
+        ("200 OK ← response via IGW", "#34d399", 2.9, 4.8),
+        ("private EC2 → NAT GW → internet", "#c084fc", 5.0, 8.6)]
+for txt, col, s, e in caps:
+    a(f'''<text class="mono" x="{x+CW-16}" y="{CY+28}" fill="{col}" font-size="10.5" text-anchor="end" opacity="0">{txt}
+  <animate attributeName="opacity" dur="{T}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;{s/T:.3f};{(s+0.15)/T:.3f};{(e-0.15)/T:.3f};{e/T:.3f};1"/></text>''')
+
+# VPC + subnets
+a(f'''<g class="mono">
+  <rect x="{VX}" y="{VY}" width="{VW}" height="{VH}" rx="8" fill="#0d1a33" stroke="#a78bfa" stroke-width="1.3" stroke-dasharray="5 4"/>
+  <text x="{VX+8}" y="{VY+13}" fill="#c4b5fd" font-size="9.5" font-weight="700">VPC <tspan fill="#64748b" font-weight="400">10.0.0.0/16</tspan></text>
+  <text x="{VX+VW-8}" y="{VY+13}" fill="#475569" font-size="9" text-anchor="end">ap-south-1a</text>
+  <rect x="{PX}" y="{SY}" width="{SW}" height="{SH}" rx="6" fill="#0c2420" fill-opacity="0.55" stroke="#34d399" stroke-opacity="0.7"/>
+  <text x="{PX+6}" y="{SY+12}" fill="#34d399" font-size="8.5" font-weight="700">PUBLIC <tspan fill="#64748b" font-weight="400">10.0.1.0/24</tspan></text>
+  <text x="{PC}" y="{SY+SH-8}" fill="#4b6b63" font-size="8.5" text-anchor="middle">0.0.0.0/0 → igw</text>
+  <rect x="{QX}" y="{SY}" width="{SW}" height="{SH}" rx="6" fill="#0c1a36" fill-opacity="0.55" stroke="#60a5fa" stroke-opacity="0.7"/>
+  <text x="{QX+6}" y="{SY+12}" fill="#60a5fa" font-size="8.5" font-weight="700">PRIVATE <tspan fill="#64748b" font-weight="400">10.0.2.0/24</tspan></text>
+  <text x="{QC}" y="{SY+SH-8}" fill="#4b5b7b" font-size="8.5" text-anchor="middle">0.0.0.0/0 → nat</text>
+</g>''')
+
+# paths
+req = f"M{GX+11} {R1} H{QC} V{R2-10}"
+resp = f"M{QC} {R2-10} V{R1} H{GX+11}"
+out_ = f"M{QX+20} {R1+13} V{R2} H{VX+8} V{R1+10} V{R1} H{GX+11}"
+
+# static links (under boxes)
+a(f'''<g fill="none" stroke-width="1.5">
+  <path d="{req}" stroke="#26375c"/>
+  <path class="flow" d="{req}" stroke="#facc15" stroke-opacity="0.45"/>
+  <path d="M{QX+20} {R1+13} V{R2} H{VX+8} V{R1+10}" stroke="#26375c"/>
+  <path class="flow" d="M{QX+20} {R1+13} V{R2} H{VX+8} V{R1+10}" stroke="#c084fc" stroke-opacity="0.5"/>
+</g>''')
+
+# internet globe
 a(f'''<g>
-  <path d="M{cxp-30} {cyp+12} a14 14 0 0 1 2 -27 a20 20 0 0 1 38 -6 a15 15 0 0 1 20 14 a10 10 0 0 1 -2 19 z" fill="#0f2a3a" stroke="#34d399" stroke-width="1.5"/>
-  <text class="mono" x="{cxp+2}" y="{cyp+3}" fill="#34d399" font-size="11" text-anchor="middle" font-weight="700">AWS</text>
-  <text class="mono" x="{x+120}" y="{CY+56}" fill="#94a3b8" font-size="11">EC2 · S3 · RDS · VPC</text>
-  <text class="mono" x="{x+120}" y="{CY+73}" fill="#475569" font-size="11">nginx → api → postgres</text>
+  <circle cx="{GX}" cy="{R1}" r="11" fill="#0b162d" stroke="#94a3b8" stroke-width="1.3"/>
+  <ellipse cx="{GX}" cy="{R1}" rx="5" ry="11" fill="none" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="{GX-11}" y1="{R1}" x2="{GX+11}" y2="{R1}" stroke="#94a3b8" stroke-width="1"/>
+  <text class="mono" x="{GX}" y="{R1+24}" fill="#94a3b8" font-size="9" text-anchor="middle">internet</text>
+  <text class="mono" x="{GX}" y="{R1+35}" fill="#475569" font-size="8.5" text-anchor="middle">users</text>
 </g>''')
-# k8s cluster frame
-kx, ky, kw, kh = x + 16, CY + 90, CW - 32, 56
-a(f'<rect x="{kx}" y="{ky}" width="{kw}" height="{kh}" rx="8" fill="none" stroke="#26375c" stroke-dasharray="4 4"/>')
-a(f'<text class="mono" x="{kx+kw}" y="{ky-5}" fill="#475569" font-size="10" text-anchor="end">k8s cluster</text>')
-pods = [("api", 2.2), ("worker", 3.0), ("celery", 3.8)]
-for i, (nm, t) in enumerate(pods):
-    px = kx + 10 + i * 76
-    s = t / T
-    a(f'''<g>
-  <rect x="{px}" y="{ky+10}" width="68" height="36" rx="6" fill="#0f1f3d" stroke="#2b4470"/>
-  <text class="mono" x="{px+10}" y="{ky+25}" fill="#93c5fd" font-size="10">docker</text>
-  <text class="mono" x="{px+10}" y="{ky+39}" fill="#cbd5e1" font-size="11">{nm}</text>
-  <circle cx="{px+57}" cy="{ky+21}" r="4" fill="#facc15">
-    <animate attributeName="fill" dur="{T}s" repeatCount="indefinite" values="#facc15;#facc15;#34d399;#34d399;#facc15" keyTimes="0;{s:.3f};{s+0.01:.3f};0.95;1"/></circle>
+
+def box(cx, cy, tag, tagcol, name, w=80, h=26):
+    bx, by = cx - w / 2, cy - h / 2
+    a(f'''<g class="mono">
+  <rect x="{bx}" y="{by}" width="{w}" height="{h}" rx="5" fill="#0f1f3d" stroke="{tagcol}" stroke-opacity="0.8"/>
+  <rect x="{bx+5}" y="{by+6}" width="{len(tag)*6+8}" height="14" rx="3" fill="{tagcol}" fill-opacity="0.18"/>
+  <text x="{bx+9}" y="{by+16.5}" fill="{tagcol}" font-size="9" font-weight="700">{tag}</text>
+  <text x="{bx+len(tag)*6+18}" y="{by+17}" fill="#cbd5e1" font-size="10">{name}</text>
 </g>''')
-# redis cache cylinder
-rx_ = kx + 10 + 3 * 76 + 6
-a(f'''<g>
-  <path d="M{rx_} {ky+16} v22 a24 6 0 0 0 48 0 v-22" fill="#2a1414" stroke="#f87171" stroke-width="1.3"/>
-  <ellipse cx="{rx_+24}" cy="{ky+16}" rx="24" ry="6" fill="#3a1717" stroke="#f87171" stroke-width="1.3"/>
-  <text class="mono" x="{rx_+24}" y="{ky+38}" fill="#fca5a5" font-size="10" text-anchor="middle">redis</text>
+
+# IGW sits on the VPC border
+a(f'''<g class="mono">
+  <rect x="{VX-17}" y="{R1-10}" width="34" height="20" rx="4" fill="#1a1433" stroke="#c084fc" stroke-width="1.3"/>
+  <text x="{VX}" y="{R1+3.5}" fill="#e9d5ff" font-size="9" font-weight="700" text-anchor="middle">IGW</text>
 </g>''')
-# rollout progress bar
-by = CY + 160
-bw = CW - 32
-a(f'''<rect x="{x+16}" y="{by}" width="{bw}" height="6" rx="3" fill="#13213d"/>
-<rect x="{x+16}" y="{by}" width="0" height="6" rx="3" fill="url(#pipe)">
-  <animate attributeName="width" dur="{T}s" repeatCount="indefinite" values="0;0;{bw};{bw};0" keyTimes="0;{2.0/T:.3f};{6.2/T:.3f};0.95;1"/></rect>
-<text class="mono" x="{x+16}" y="{by-6}" fill="#64748b" font-size="10.5">rollout</text>
-<text class="mono" x="{x+CW-16}" y="{by-6}" fill="#34d399" font-size="10.5" text-anchor="end" opacity="0">3/3 ready · live ✓
-  <animate attributeName="opacity" dur="{T}s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;{6.3/T:.3f};{6.4/T:.3f};0.95;1"/></text>''')
+box(PC, R1, "EC2", "#f97316", "nginx")
+box(PC, R2, "NAT", "#c084fc", "gateway")
+box(QC, R1, "EC2", "#f97316", "api")
+# RDS cylinder
+a(f'''<g class="mono">
+  <path d="M{QC-26} {R2-8} v16 a26 6 0 0 0 52 0 v-16" fill="#0f1f3d" stroke="#60a5fa" stroke-width="1.2"/>
+  <ellipse cx="{QC}" cy="{R2-8}" rx="26" ry="6" fill="#13284d" stroke="#60a5fa" stroke-width="1.2"/>
+  <text x="{QC}" y="{R2+10}" fill="#93c5fd" font-size="9.5" text-anchor="middle" font-weight="700">RDS <tspan fill="#cbd5e1" font-weight="400">pg</tspan></text>
+</g>''')
+# running indicators on EC2s
+for cx_ in (PC, QC):
+    a(f'<circle class="pulse" cx="{cx_+33}" cy="{R1-6}" r="2.5" fill="#34d399"/>')
+
+# packets: request, response, outbound-via-NAT
+for path, col, s, e in [(req, "#facc15", 0.4, 2.6), (resp, "#34d399", 3.0, 4.6), (out_, "#c084fc", 5.2, 8.2)]:
+    k0, k1 = s / T, e / T
+    a(f'''<circle r="4" fill="{col}" opacity="0">
+  <animateMotion dur="{T}s" repeatCount="indefinite" calcMode="linear" path="{path}" keyPoints="0;0;1;1" keyTimes="0;{k0:.3f};{k1:.3f};1"/>
+  <animate attributeName="opacity" dur="{T}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;{k0:.3f};{k0+0.005:.3f};{k1:.3f};{k1+0.005:.3f};1"/></circle>''')
 
 # ---------- marquee of tools ----------
 tools = [
     ("Python", "#60a5fa"), ("FastAPI", "#34d399"), ("Django", "#34d399"), ("REST APIs", "#34d399"),
-    ("Docker", "#60a5fa"), ("Kubernetes", "#60a5fa"), ("Terraform", "#c084fc"), ("AWS", "#facc15"),
+    ("Docker", "#60a5fa"), ("Kubernetes", "#60a5fa"), ("Terraform", "#c084fc"), ("AWS", "#facc15"), ("VPC", "#c084fc"), ("EC2", "#f97316"),
     ("Nginx", "#34d399"), ("Jenkins", "#f87171"), ("GitHub Actions", "#cbd5e1"),
     ("Redis", "#f87171"), ("Cache", "#f87171"), ("Celery", "#34d399"), ("PostgreSQL", "#60a5fa"), ("MongoDB", "#34d399"),
     ("Machine Learning", "#22d3ee"), ("Deep Learning", "#22d3ee"), ("CNN", "#22d3ee"), ("RNN", "#22d3ee"),
